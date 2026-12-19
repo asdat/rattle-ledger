@@ -1,6 +1,6 @@
 # Rattle Ledger
 
-[![Symbolic checks](https://github.com/asdat/rattle-ledger/actions/workflows/check.yml/badge.svg)](https://github.com/asdat/rattle-ledger/actions/workflows/check.yml) · [Native Rattle runs](https://github.com/asdat/rattle-ledger/actions/workflows/native.yml) · [Apache 2.0](LICENSE)
+[All Rattle projects](https://github.com/asdat/awesome-rattle) · [![Symbolic checks](https://github.com/asdat/rattle-ledger/actions/workflows/check.yml/badge.svg)](https://github.com/asdat/rattle-ledger/actions/workflows/check.yml) · [Native Rattle runs](https://github.com/asdat/rattle-ledger/actions/workflows/native.yml) · [Apache 2.0](LICENSE)
 
 A payment of 70 followed by refunds of 30 and 41 must reject the last refund, even if the merchant has money from other sales. This two-account kernel checks the remaining refundable amount on each transition.
 
