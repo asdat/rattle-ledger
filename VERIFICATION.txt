@@ -1,0 +1,19 @@
+ledger overflow_or_no_return UNSAT
+ledger source_contracts_and_ranges UNSAT
+ledger admission UNSAT
+ledger payment UNSAT
+ledger refund UNSAT
+ledger close UNSAT
+ledger conservation UNSAT
+ledger refund_limit UNSAT
+ledger induction UNSAT
+ledger source_matches_mir UNSAT
+ledger ranges UNSAT
+ledger atomic UNSAT
+ledger watermark UNSAT
+ledger replay UNSAT
+Replay fixtures passed
+caught ledger/conservation: buyer - amount -> buyer
+caught ledger/replay: id <= last -> id < last
+caught ledger/refund_limit: amount <= gross - refunded -> amount <= gross
+caught ledger/admission: reference == payment -> reference > 0

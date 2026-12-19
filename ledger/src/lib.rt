@@ -1,0 +1,38 @@
+// State: buyer, merchant, open payment ID (0 = closed), gross, returned, last accepted ID.
+// Command: strictly increasing ID, kind (1 pay, 2 refund, 3 close), reference, amount.
+// A zero status rejects the entire command. No storage or I/O occurs in the transition.
+#[total]
+pub fn step(
+    buyer: u64, merchant: u64, payment: u64, gross: u64, refunded: u64, last: u64,
+    id: u64, kind: u64, reference: u64, amount: u64,
+) -> (u64, u64, u64, u64, u64, u64, u64)
+    ensures { result.0 + result.1 ≡ buyer + merchant }
+    ensures monotone { last ≤ result.5 }
+    ensures status { result.6 ≤ 1 }
+    ensures replay { id ≤ last → result.6 ≡ 0 }
+    ensures atomic { result.6 ≡ 0 → (result.0 ≡ buyer) × (result.1 ≡ merchant) × (result.2 ≡ payment) × (result.3 ≡ gross) × (result.4 ≡ refunded) × (result.5 ≡ last) }
+    ensures cap { result.6 ≡ 1 → result.4 ≤ result.3 }
+    ensures commit { result.6 ≡ 1 → result.5 ≡ id }
+{
+    let reject = (buyer, merchant, payment, gross, refunded, last, 0);
+    if id <= last || payment > last || refunded > gross {
+        return reject;
+    }
+    if (payment == 0) != (gross == 0) || gross - refunded > merchant {
+        return reject;
+    }
+    if kind == 1 && payment == 0 && reference == 0 && amount > 0 {
+        if buyer >= amount && merchant <= u64::MAX - amount {
+            return (buyer - amount, merchant + amount, id, amount, 0, id, 1);
+        }
+    }
+    if payment != 0 && reference == payment {
+        if kind == 2 && amount > 0 && amount <= gross - refunded && buyer <= u64::MAX - amount {
+            return (buyer + amount, merchant - amount, payment, gross, refunded + amount, id, 1);
+        }
+        if kind == 3 && amount == 0 {
+            return (buyer, merchant, 0, 0, 0, id, 1);
+        }
+    }
+    reject
+}
