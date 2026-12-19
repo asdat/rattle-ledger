@@ -1,0 +1,60 @@
+name: Rebuild compiler and verify
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  REV: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  JOBS: '3'
+  CARGO_BUILD_JOBS: '3'
+jobs:
+  seed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build AnTT and the reference compiler
+        run: bash .github/bootstrap.sh seed
+      - uses: actions/upload-artifact@v6
+        with:
+          name: reference
+          path: reference.tar.zst
+          compression-level: 0
+          retention-days: 2
+  compiler:
+    needs: seed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: reference
+      - name: Self-host and compare stages 4 and 5
+        run: bash .github/bootstrap.sh compiler
+      - uses: actions/upload-artifact@v6
+        with:
+          name: compiler
+          path: upstream/rattle/build/rattle
+          if-no-files-found: error
+          retention-days: 7
+  proof:
+    needs: compiler
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: compiler
+      - name: Prove the original Rattle library with AnTT
+        run: bash .github/bootstrap.sh proof

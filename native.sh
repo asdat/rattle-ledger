@@ -9,6 +9,8 @@ printf 'bazel_dep(name="rattle")\nlocal_path_override(module_name="rattle", path
 printf 'try-import %s/user.bazelrc\n' "$root" > build/native/.bazelrc
 for app in ledger; do
     mkdir -p "build/native/$app/src"
+    mkdir -p "build/native/$app/proofs"
+    cp "$app/proofs/Lib.antt" "build/native/$app/proofs/"
     cp "$app/BUILD.bazel" "build/native/$app/"
     cp "$app/src/lib.rt" "build/native/$app/src/"
 done
