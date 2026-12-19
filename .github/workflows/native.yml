@@ -10,26 +10,10 @@ permissions:
 jobs:
   proof:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/cache@v5
-        id: cached
-        with:
-          path: compiler/rattle
-          key: compiler-f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
-      - uses: actions/download-artifact@v7
-        if: steps.cached.outputs.cache-hit != 'true'
-        with:
-          repository: asdat/rattle-ledger
-          run-id: 50486337014
-          github-token: ${{ github.token }}
-          name: compiler
-          path: compiler
-      - uses: asdat/setup-rattle@accead0a97299667fe7af0aa24d7c35116ec19e0
-        with:
-          binary: ${{ github.workspace }}/compiler/rattle
-          sha256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+      - uses: asdat/setup-rattle@3627c74671e6cdea1a25ac356f5415f422142482 # v1.1.0
       - run: ./native.sh
